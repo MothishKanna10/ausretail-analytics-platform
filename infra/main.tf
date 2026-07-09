@@ -1,4 +1,4 @@
-# Terraform: provisions app_db, analytics_db (Azure SQL Databases) and the
+﻿# Terraform: provisions app_db, analytics_db (Azure SQL Databases) and the
 # Blob Storage container. Built in Phase 1. Never create these resources by
 # hand in the Azure portal -- always terraform apply, so setup stays
 # reproducible.
@@ -156,7 +156,7 @@ resource "azapi_resource" "app_db" {
 
   body = {
     sku = {
-      name     = "GP_S_Gen5_2" # serverless, required for the free offer
+      name     = "GP_S_Gen5" # serverless, required for the free offer; capacity below carries the "_2"
       tier     = "GeneralPurpose"
       family   = "Gen5"
       capacity = 2
@@ -182,7 +182,7 @@ resource "azapi_resource" "analytics_db" {
 
   body = {
     sku = {
-      name     = "GP_S_Gen5_2"
+      name     = "GP_S_Gen5"
       tier     = "GeneralPurpose"
       family   = "Gen5"
       capacity = 2

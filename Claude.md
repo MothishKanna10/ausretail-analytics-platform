@@ -242,7 +242,14 @@ python loading/load_to_warehouse.py --date 2026-07-01
       `az sql db show`. Note: DBs are azapi_resource, not
       azurerm_mssql_database, because azurerm doesn't support the free
       offer yet -- see comments in infra/main.tf)
-- [ ] Phase 2 -- Kaggle dataset loaded into app_db as-is (no manual cleaning)
+- [x] Phase 2 -- Kaggle dataset loaded into app_db as-is (no manual cleaning)
+      (done 2026-07-09: 541,909 rows in `app_db.dbo.orders`, all columns
+      NVARCHAR to preserve rawness; verified the known messiness survived --
+      135,080 null CustomerID, 1,454 null Description, 9,288 C-prefixed,
+      10,624 negative Quantity. Loader: seed/load_kaggle_dataset.py,
+      re-runnable via drop-and-recreate. Gotchas hit: CSV is ISO-8859-1 not
+      UTF-8; msodbcsql18 had to be installed; home IP changed same-day and
+      needed a tfvars update + terraform apply)
 - [ ] Phase 3 -- Ingestion scripts landing raw data in Blob
 - [ ] Phase 4 -- Raw data loading into analytics_db staging tables
 - [ ] Phase 5 -- dbt staging models with explicit cleaning + quarantine table;

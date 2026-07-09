@@ -1,3 +1,107 @@
+# Session Notes -- 2026-07-09
+
+## What we did today
+
+1. **Untangled the Azure account confusion.** The "subscription disabled /
+   read-only" error turned out to be a leftover guest subscription
+   ("agentcamp - brisbane") in the "Global AI Community" tenant, from a
+   past workshop -- not our subscription at all. Switching directories in
+   the portal revealed the real one.
+
+2. **Confirmed the working subscription** (QUT-email account, kept
+   deliberately despite the graduation-longevity risk -- decided trade-off,
+   don't re-litigate):
+   - Subscription: `Azure subscription 1` (`5ccacd04-f66c-4951-976c-517b0c9f7e59`)
+   - Tenant: Queensland University of Technology (`dc0b52a3-68c5-44f7-881d-9383d8850b96`)
+   - Free Trial credit: ~$289, **expires 8 Aug 2026** -- see "deadlines" below.
+
+3. **Installed and configured the toolchain:**
+   - Azure CLI v2.88.0 via winget; `az login --use-device-code` is the
+     reliable login method for this account (plain `az login` browser flow
+     kept misfiring). Ignore auth failures against the "Global AI
+     Community" tenant during login -- that's the dead workshop tenant.
+   - Terraform v1.15.8 via winget.
+
+4. **Created the GitHub repo and pushed:**
+   https://github.com/MothishKanna10/ausretail-analytics-platform
+
+5. **Wrote the real `infra/main.tf`** (Phase 1): resource group, storage
+   account + `raw` container (bronze landing zone), SQL logical server,
+   two firewall rules (Azure services + home IP), and both databases on
+   the Azure SQL free offer (serverless GP_S_Gen5_2, 60-min auto-pause,
+   AutoPause on free-limit exhaustion => structurally $0/month).
+
+6. **Hit and solved a real provider gap:** azurerm does NOT support the
+   SQL free offer (`use_free_limit`) -- the PR (#32055) is still unmerged.
+   The two databases are `azapi_resource` blocks (Azure/azapi provider)
+   instead of `azurerm_mssql_database`. The free offer can only be set at
+   creation time -- never "simplify" these back to azurerm resources.
+   Good interview story: bridged a provider gap with azapi.
+
+7. **`terraform apply` succeeded -- Phase 1 complete.** 9 resources in
+   `rg-ausretail` (australiaeast):
+   - SQL server: `sql-ausretail-me10jr.database.windows.net`
+   - Databases: `app_db`, `analytics_db` -- both verified
+     `useFreeLimit: true` via `az sql db show` after apply
+   - Storage account: `ausretailme10jr`, container: `raw`
+   - Secrets live in `infra/terraform.tfvars` (gitignored, verified with
+     `git check-ignore`); committed a `terraform.tfvars.example` template
+     for repo reproducibility.
+
+8. **Committed and pushed Phase 1** (`c9ebdb1`), updated Claude.md's phase
+   checklist.
+
+## Deadlines / deferred items (user's explicit choices, don't nag)
+
+- **Upgrade Free Trial -> Pay-As-You-Go before 8 Aug 2026** -- otherwise
+  the entire subscription auto-disables (goes read-only) and everything
+  breaks at once. User acknowledged; deferred. Raise proactively if it's
+  close to the date and still not done.
+- **Budget alert** -- user chose to set it up after the upgrade, not now.
+- Home IP (`203.153.16.173` in terraform.tfvars) is a dynamic ISP address.
+  If DB connections start failing with firewall errors later, update
+  `my_ip_address` and re-apply.
+
+## Phase 2 (same day, later): Kaggle CSV loaded into app_db
+
+9. **Installed the Phase 2 toolchain:** ODBC Driver 18 (`msodbcsql18` via
+   winget -- was indeed missing, exactly the blocker Claude.md predicted),
+   plus pandas/pyodbc/python-dotenv. Deliberately did NOT
+   `pip install -r requirements.txt` -- apache-airflow doesn't install on
+   Windows; it runs in Docker in Phase 6 anyway.
+
+10. **Created `.env`** (gitignored) with SQL server/DB/credentials and
+    storage account details.
+
+11. **Wrote the real `seed/load_kaggle_dataset.py`:** reads the CSV with
+    `dtype=str` + `encoding="ISO-8859-1"` (file is NOT UTF-8), loads all 8
+    columns as NVARCHAR into `app_db.dbo.orders` -- raw stays raw, typing
+    happens later in dbt. Drop-and-recreate for idempotency; retry loop for
+    serverless auto-pause resume; batch insert via fast_executemany.
+
+12. **First run failed -- and it was the dynamic-IP gotcha, same day:**
+    ISP reassigned the home IP (203.153.16.173 -> 101.188.205.86), Azure
+    firewall rejected with error 40615. Fixed through Terraform (tfvars
+    update + apply), not the portal. Also fixed a perpetual-diff issue:
+    Azure canonicalizes sku "GP_S_Gen5_2" as name "GP_S_Gen5" +
+    capacity 2, so main.tf now uses the canonical spelling.
+
+13. **Load succeeded and verified:** 541,909/541,909 rows. Messiness
+    fingerprint matches Phase 0 inspection exactly (135,080 null
+    CustomerID; 1,454 null Description; 9,288 C-prefix cancelled; 10,624
+    negative Quantity). Phase 2 checked off in Claude.md.
+
+## Where we left off
+
+Phases 1 AND 2 done. **Next step: Phase 3 -- ingestion scripts landing
+raw data in Blob** (`ingestion/extract_oltp.py` watermark-based extract
+from app_db -> Blob `raw` container, plus picking + wiring the external
+enrichment API -- still leaning Bank of England exchange rates). Also
+still open: the enrichment API decision, and the two deferred Azure items
+(PAYG upgrade before 8 Aug, budget alert).
+
+---
+
 # Session Notes -- 2026-07-02
 
 ## What we did today
