@@ -234,7 +234,14 @@ python loading/load_to_warehouse.py --date 2026-07-01
       (row-level, not aggregated) -- Online Retail Data, 541,909 rows, see
       "Data source" above. Still TBD before Phase 0 fully closes: pick the
       external enrichment API and sketch the star schema.
-- [ ] Phase 1 -- Terraform provisions both Azure SQL DBs + Blob container
+- [x] Phase 1 -- Terraform provisions both Azure SQL DBs + Blob container
+      (done 2026-07-09: `rg-ausretail` in australiaeast; server
+      `sql-ausretail-me10jr.database.windows.net`; storage account
+      `ausretailme10jr` with `raw` container; both DBs on the SQL free offer
+      -- `useFreeLimit: true`, exhaustion behavior AutoPause, verified via
+      `az sql db show`. Note: DBs are azapi_resource, not
+      azurerm_mssql_database, because azurerm doesn't support the free
+      offer yet -- see comments in infra/main.tf)
 - [ ] Phase 2 -- Kaggle dataset loaded into app_db as-is (no manual cleaning)
 - [ ] Phase 3 -- Ingestion scripts landing raw data in Blob
 - [ ] Phase 4 -- Raw data loading into analytics_db staging tables

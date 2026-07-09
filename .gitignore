@@ -10,3 +10,5 @@ dbt_project/logs/
 .terraform/
 *.tfstate
 *.tfstate.backup
+*.tfvars
+!*.tfvars.example

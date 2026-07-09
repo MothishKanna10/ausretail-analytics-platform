@@ -1,0 +1,6 @@
+# Copy this file to terraform.tfvars (same folder) and fill in real values.
+# terraform.tfvars is gitignored -- NEVER commit the real one.
+
+subscription_id    = "00000000-0000-0000-0000-000000000000" # from `az account show` -> "id"
+sql_admin_password = "choose-a-strong-password-here"        # 8+ chars, upper+lower+digit+symbol
+my_ip_address      = "203.0.113.42"                         # your public IP -- google "what is my ip"
