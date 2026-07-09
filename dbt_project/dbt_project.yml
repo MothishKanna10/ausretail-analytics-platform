@@ -1,0 +1,19 @@
+# Placeholder -- replace with `dbt init` output in Phase 5, then wire the
+# model paths below to match models/staging, models/intermediate, models/marts.
+name: "ausretail_analytics"
+version: "1.0.0"
+config-version: 2
+
+profile: "ausretail_analytics"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  ausretail_analytics:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

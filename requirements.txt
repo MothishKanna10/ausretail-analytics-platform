@@ -1,0 +1,8 @@
+dbt-core
+dbt-sqlserver
+pandas
+pyodbc
+azure-storage-blob
+requests
+python-dotenv
+apache-airflow

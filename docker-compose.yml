@@ -1,0 +1,3 @@
+# Local Airflow stack for the Phase 6 demo. Fill in with the standard
+# Airflow docker-compose (webserver, scheduler, postgres metadata db)
+# once Phase 6 starts.

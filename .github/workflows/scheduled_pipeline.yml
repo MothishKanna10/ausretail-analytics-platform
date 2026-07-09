@@ -1,0 +1,12 @@
+# Daily cron: the real deployed orchestrator (ingestion -> load -> dbt).
+# Must stay logically identical to dags/ausretail_pipeline.py. Built in Phase 7.
+name: scheduled_pipeline
+on:
+  schedule:
+    - cron: "0 18 * * *" # adjust to desired daily run time (UTC)
+  workflow_dispatch:
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Fill in ingestion -> load -> dbt steps in Phase 7"

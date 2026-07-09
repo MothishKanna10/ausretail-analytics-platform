@@ -1,0 +1,9 @@
+# dbt test + lint on every PR. Built in Phase 8.
+name: ci
+on:
+  pull_request:
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Fill in dbt test/lint steps in Phase 8"
